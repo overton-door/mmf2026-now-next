@@ -55,6 +55,17 @@
   li.current .n::after { content: " · on now"; color: var(--now); font-weight: 400; font-size: 13px; }
   footer { margin-top: 22px; color: var(--muted); font-size: 12px; line-height: 1.5; }
   footer a { color: var(--muted); }
+  /* LED ticker: the clock's 52 x 16 display, drawn dot by dot */
+  #ledwrap { background: #000; border-radius: 14px; padding: 10px 8px; margin-bottom: 12px; }
+  #led { display: block; width: 100%; aspect-ratio: 52 / 16; }
+  .hint { color: var(--muted); font-size: 12px; text-align: center; margin: -4px 0 12px; }
+  @media (orientation: landscape) and (max-height: 600px) {
+    html, body { background: #000; height: 100%; overflow: hidden; }
+    main > :not(#ledwrap) { display: none !important; }
+    main { max-width: none; padding: 0; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; }
+    #ledwrap { margin: 0; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); width: 100%; border-radius: 0; }
+    #led { max-height: 100dvh; }
+  }
   #testbar { display: none; background: #5a2b10; color: var(--accent2); padding: 6px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
 </style>
 </head>
@@ -62,6 +73,8 @@
 <main>
   <div id="testbar"></div>
   <header><h1>MMF 2026 · Now &amp; Next</h1><div id="clock"></div></header>
+  <div id="ledwrap"><canvas id="led" aria-label="Who's on now and next, scrolling like the festival clock"></canvas></div>
+  <p class="hint">Turn your phone sideways for the big scrolling sign.</p>
   <section id="status"></section>
   <nav id="tabs"></nav>
   <ol id="list"></ol>
@@ -175,6 +188,74 @@ function render() {
 }
 render();
 setInterval(render, 15000);
+
+// ---- LED ticker: same font, colours and speed as the clock (25 px a second) ----
+const GLYPHS = {"A": ["..###..", ".##.##.", "##...##", "##...##", "##...##", "#######", "#######", "##...##", "##...##", "##...##", "##...##"], "B": ["######.", "##...##", "##...##", "##...##", "######.", "######.", "##...##", "##...##", "##...##", "##...##", "######."], "C": [".#####.", "##...##", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##...##", ".#####."], "D": ["######.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "######."], "E": ["#######", "#######", "##.....", "##.....", "######.", "######.", "##.....", "##.....", "##.....", "#######", "#######"], "F": ["#######", "#######", "##.....", "##.....", "######.", "######.", "##.....", "##.....", "##.....", "##.....", "##....."], "G": [".#####.", "##...##", "##.....", "##.....", "##.....", "##.####", "##.####", "##...##", "##...##", "##...##", ".#####."], "H": ["##...##", "##...##", "##...##", "##...##", "#######", "#######", "##...##", "##...##", "##...##", "##...##", "##...##"], "I": ["######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "######"], "J": [".....##", ".....##", ".....##", ".....##", ".....##", ".....##", ".....##", ".....##", "##...##", "##...##", ".#####."], "K": ["##...##", "##..##.", "##.##..", "####...", "###....", "###....", "####...", "##.##..", "##..##.", "##...##", "##...##"], "L": ["##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "##.....", "#######", "#######"], "M": ["##...##", "###.###", "#######", "##.#.##", "##.#.##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##"], "N": ["##...##", "###..##", "###..##", "####.##", "##.#.##", "##.#.##", "##.####", "##..###", "##..###", "##...##", "##...##"], "O": [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."], "P": ["######.", "##...##", "##...##", "##...##", "######.", "##.....", "##.....", "##.....", "##.....", "##.....", "##....."], "Q": [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##.#.##", "##..##.", ".###.##"], "R": ["######.", "##...##", "##...##", "##...##", "######.", "####...", "##.##..", "##..##.", "##..##.", "##...##", "##...##"], "S": [".#####.", "##...##", "##.....", "##.....", ".#####.", "..#####", ".....##", ".....##", ".....##", "##...##", ".#####."], "T": ["#######", "#######", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."], "U": ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."], "V": ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".##.##.", ".##.##.", "..###..", "..###..", "...#..."], "W": ["##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##.#.##", "##.#.##", "#######", "###.###", "##...##"], "X": ["##...##", "##...##", ".##.##.", ".##.##.", "..###..", "..###..", "..###..", ".##.##.", ".##.##.", "##...##", "##...##"], "Y": ["##...##", "##...##", "##...##", ".##.##.", ".#####.", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."], "Z": ["#######", "#######", ".....##", "....##.", "...##..", "..##...", ".##....", "##.....", "##.....", "#######", "#######"], "0": [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."], "1": ["..##..", ".###..", "####..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "######"], "2": [".#####.", "##...##", ".....##", ".....##", "....##.", "...##..", "..##...", ".##....", "##.....", "#######", "#######"], "3": [".#####.", "##...##", ".....##", ".....##", "..####.", "..####.", ".....##", ".....##", ".....##", "##...##", ".#####."], "4": ["##...##", "##...##", "##...##", "##...##", "##...##", "#######", "#######", ".....##", ".....##", ".....##", ".....##"], "5": ["#######", "#######", "##.....", "##.....", "######.", ".....##", ".....##", ".....##", ".....##", "##...##", ".#####."], "6": [".#####.", "##...##", "##.....", "##.....", "######.", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."], "7": ["#######", "#######", ".....##", "....##.", "....##.", "...##..", "...##..", "..##...", "..##...", "..##...", "..##..."], "8": [".#####.", "##...##", "##...##", "##...##", ".#####.", ".#####.", "##...##", "##...##", "##...##", "##...##", ".#####."], "9": [".#####.", "##...##", "##...##", "##...##", "##...##", ".######", ".....##", ".....##", ".....##", "##...##", ".#####."], "&": [".###...", "##.##..", "##.##..", ".###...", ".###...", "##.##.#", "##..###", "##...##", "##..###", "##.####", ".###.##"], ":": ["..", "..", "..", "##", "##", "..", "..", "##", "##", "..", ".."], "'": ["##", "##", ".#", "..", "..", "..", "..", "..", "..", "..", ".."], " ": ["....", "....", "....", "....", "....", "....", "....", "....", "....", "....", "...."]};          // mmf.BIG from the clock project: char -> rows of "#" and "."
+const LW = 52, LH = 16, TOP = 2, MS_PER_PX = 40, WORD_GAP = 14;
+const C = { now: "#3EE07A", next: "#FF9A1F", name: "#F2F2F2", off: "#161618" };
+const canvas = document.getElementById("led"), ctx = canvas.getContext("2d");
+let cols = [], t0 = 0;
+
+function upName(a) { return a.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9&: ]/g, ""); }
+function bigMins(ms) {
+  const m = Math.max(1, Math.ceil(ms / 60000));
+  if (m < 60) return m + " MIN";
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h >= 24) { const d = Math.floor(h / 24); return d + (d > 1 ? " DAYS" : " DAY"); }
+  return h + (h > 1 ? " HRS" : " HR") + (r ? " " + r + " MIN" : "");
+}
+function addText(text, colour) {
+  for (const ch of text) {
+    const g = GLYPHS[ch] || GLYPHS[" "];
+    for (let i = 0; i < g[0].length; i++) cols.push(g.map(row => row[i] === "#" ? colour : null));
+    cols.push(null);
+  }
+}
+function buildTicker(t) {
+  cols = [];
+  const cur = ACTS.find(s => s.s <= t && t < s.e);
+  const nxt = ACTS.find(s => s.s > t && (!cur || s.s >= cur.e));
+  if (cur) { addText("NOW ", C.now); addText(upName(cur.act), C.name); if (!nxt) addText("  LAST SET", C.next); }
+  if (nxt) {
+    if (cur) for (let i = 0; i < WORD_GAP; i++) cols.push(null);
+    addText("NEXT ", C.next); addText(upName(nxt.act), C.name); addText(" IN " + bigMins(nxt.s - t), C.next);
+  }
+  if (!cur && !nxt) addText("THATS A WRAP", C.next);
+}
+function sizeCanvas() {
+  const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+}
+function drawTicker(ms) {
+  let off = Math.floor((ms - t0) / MS_PER_PX);
+  if (!cols.length || off >= cols.length + 2 * LW) { buildTicker(now()); t0 = ms; off = 0; }
+  const p = canvas.width / LW, d = p * 0.78, o = (p - d) / 2, rad = d * 0.32;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const py = canvas.height / LH;
+  for (let x = 0; x < LW; x++) {
+    const col = cols[off + x - LW];
+    for (let y = 0; y < LH; y++) {
+      const c = col && y >= TOP && y < TOP + 11 ? col[y - TOP] : null;
+      ctx.fillStyle = c || C.off;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x * p + o, y * py + o, d, d, rad) : ctx.rect(x * p + o, y * py + o, d, d);
+      ctx.fill();
+    }
+  }
+  requestAnimationFrame(drawTicker);
+}
+sizeCanvas();
+addEventListener("resize", sizeCanvas);
+requestAnimationFrame(drawTicker);
+
+// Keep the screen awake while the sign is up (iOS 16.4+, Android Chrome)
+let lock = null;
+async function wake() {
+  try { if ("wakeLock" in navigator && !document.hidden && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch (e) {}
+}
+wake();
+document.addEventListener("visibilitychange", wake);
+document.addEventListener("click", wake);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { userPicked = false; render(); } });
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
