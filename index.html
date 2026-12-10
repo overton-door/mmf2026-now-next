@@ -93,7 +93,9 @@
   #mine { display: none; margin-bottom: 12px; }
   #mine.on { display: block; }
   #msg { width: 100%; font: inherit; font-size: 18px; font-weight: 700; text-transform: uppercase; padding: 10px 12px;
-    border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+    border-radius: 10px; border: 1px solid #5a5a62; background: #2a2a30; color: var(--text); caret-color: #FFB020; }
+  #msg::placeholder { color: #a9a9b2; text-transform: none; font-weight: 600; }
+  #msg:focus { outline: none; border-color: #FFB020; background: #303037; }
   .swatches { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
   .swatches span { color: var(--muted); font-size: 13px; margin-right: 2px; }
   .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
@@ -116,7 +118,7 @@
   <div id="ledwrap"><canvas id="led" aria-label="Who's on now and next, scrolling like the festival clock"></canvas></div>
   <div class="seg" id="mode"><button data-mode="lineup" class="on">Line-up</button><button data-mode="mine">My message</button></div>
   <div id="mine">
-    <input id="msg" maxlength="60" placeholder="Type a message" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <input id="msg" maxlength="60" placeholder="Type your message…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
     <div class="swatches" id="swatches"><span>Colour</span></div>
   </div>
   <p class="hint">Turn your phone sideways for the big scrolling sign.</p>
