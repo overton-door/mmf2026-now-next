@@ -54,6 +54,8 @@
   .sub .dimmed { color: var(--dim); }
   .count { font-size: 20px; margin-top: 8px; }
   .count .tile { color: var(--nx); }
+  .count .word:first-child .tile { color: var(--ink); }
+  .sub .amb { color: var(--nx); }
   .bar { height: 4px; background: #222226; margin-top: 10px; }
   .bar > i { display: block; height: 100%; background: var(--go); }
   .warn { color: var(--amber); font-size: 12px; margin-top: 8px; letter-spacing: .04em; }
@@ -209,7 +211,7 @@ function renderStatus(t) {
     const p = Math.min(100, Math.max(0, (t - cur.s) / (cur.e - cur.s) * 100));
     html += `<div class="row"><span class="tag now">ON STAGE</span>
       <div class="name">${tiles("now", up(cur.act))}</div>${cur.detail ? `<div class="sub dimmed">${esc(up(cur.detail))}</div>` : ""}
-      <div class="sub"><span class="live"></span>${rangeTxt(cur)} · ENDS IN ${up(dur(cur.e - t))}</div>
+      <div class="sub"><span class="live"></span>${rangeTxt(cur)} · ENDS IN <span class="amb">${up(dur(cur.e - t))}</span></div>
       <div class="bar"><i style="width:${p}%"></i></div>${nxt ? "" : `<div class="warn">LAST SET OF THE FESTIVAL</div>`}${flag(cur)}</div>`;
   } else if (t >= ACTS[0].s && nxt) {
     const prev = [...ACTS].reverse().find(s => s.e <= t);
