@@ -99,7 +99,8 @@
   #mine.on { display: block; }
   #msg { width: 100%; font: 700 17px/1.2 "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 12px;
     border-radius: 4px; border: 1px solid #3a3a40; background: #141416; color: #F2F2F2; caret-color: #F2F2F2; }
-  #msg::placeholder { color: #6c6c72; }
+  #msg::placeholder { color: #8a8a92; transition: color .5s; }
+  #msg.ph-out::placeholder { color: transparent; }
   #msg:focus { outline: none; border-color: #F2F2F2; }
   .swatches { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
   .swatches span { color: #6c6c72; font: 11px "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; margin-right: 2px; }
@@ -281,6 +282,17 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem("mmf-my") || "{}"); } catch (e) {}   // storage off (e.g. private mode): just don't remember
 const my = Object.assign({ mode: "lineup", text: "", colour: SWATCHES[0] }, saved);
 function saveMy() { try { localStorage.setItem("mmf-my", JSON.stringify(my)); } catch (e) {} cols = []; }
+// The empty message box fades between a suggestion and the prompt; the sign previews the suggestion.
+const SUGGEST = "Help! I'm at the Gift Shoppe";
+const PROMPTS = [SUGGEST.toUpperCase(), "TYPE YOUR MESSAGE…"];
+const phEl = document.getElementById("msg");
+let promptAt = 0;
+phEl.placeholder = PROMPTS[0];
+setInterval(() => {
+  if (phEl.value) return;
+  phEl.classList.add("ph-out");
+  setTimeout(() => { promptAt = 1 - promptAt; phEl.placeholder = PROMPTS[promptAt]; phEl.classList.remove("ph-out"); }, 500);
+}, 3500);
 function clean(t) { return t.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/\u2665|\u2764\uFE0F?|<3/g, "\u2665").split("").map(c => GLYPHS[c] ? c : " ").join(""); }
 const modeEl = document.getElementById("mode"), mineEl = document.getElementById("mine"), msgEl = document.getElementById("msg");
 const swEl = document.getElementById("swatches");
@@ -344,6 +356,7 @@ function addText(text, colour) {
 }
 function buildTicker(t) {
   cols = [];
+  if (my.mode === "mine" && !my.text.trim()) { addText(clean(SUGGEST), my.colour); return; }
   if (my.mode === "mine" && my.text.trim()) {
     words().forEach((w, i) => { if (i) addText(" ", my.colour); addText(clean(w), wordColour(i)); });
     return;
