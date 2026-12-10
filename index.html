@@ -265,6 +265,11 @@ document.addEventListener("click", wake);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { userPicked = false; render(); } });
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // When a newer version takes over, reload once so it shows without closing the app
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
   navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
     document.getElementById("offline").textContent = "✓ Saved for offline use.";
   }).catch(() => {});
