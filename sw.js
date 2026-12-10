@@ -1,5 +1,5 @@
 // Cache-first so the app opens with no signal; refreshes the cache in the background when online.
-const CACHE = "mmf2026-c7b31fdcd4";
+const CACHE = "mmf2026-efa3ed2c9a";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
