@@ -50,10 +50,10 @@
   .tag.now { background: var(--go); } .tag.next { background: var(--nx); } .tag.idle { background: var(--dim); }
   .name { font-size: 24px; }
   .name .tile { color: var(--ink); }
-  .sub { color: var(--amber); font-size: 13px; letter-spacing: .06em; margin-top: 8px; }
+  .sub { color: #C9C9CE; font-size: 13px; letter-spacing: .06em; margin-top: 8px; }
   .sub .dimmed { color: var(--dim); }
   .count { font-size: 20px; margin-top: 8px; }
-  .count .tile { color: var(--nx); }
+  .count .tile { color: var(--ink); }
   .bar { height: 4px; background: #222226; margin-top: 10px; }
   .bar > i { display: block; height: 100%; background: var(--go); }
   .warn { color: var(--amber); font-size: 12px; margin-top: 8px; letter-spacing: .04em; }
@@ -99,6 +99,12 @@
   .swatches { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
   .swatches span { color: var(--muted); font-size: 13px; margin-right: 2px; }
   .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+  #words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  #words:empty { display: none; }
+  #words button { font: 700 15px/1 "SF Mono", ui-monospace, Menlo, monospace; text-transform: uppercase; padding: 7px 9px;
+    border-radius: 6px; border: 2px solid #3a3a40; background: #141416; }
+  #words button.pick { border-color: #FFB020; background: #2a2414; }
+  .whint { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .swatches button.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
   .hint { color: var(--muted); font-size: 12px; text-align: center; margin: -4px 0 12px; }
   @media (orientation: landscape) and (max-height: 600px) {
@@ -119,7 +125,9 @@
   <div class="seg" id="mode"><button data-mode="lineup" class="on">Line-up</button><button data-mode="mine">My message</button></div>
   <div id="mine">
     <input id="msg" maxlength="60" placeholder="Type your message…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <div id="words"></div>
     <div class="swatches" id="swatches"><span>Colour</span></div>
+    <div class="whint" id="whint"></div>
   </div>
   <p class="hint">Turn your phone sideways for the big scrolling sign.</p>
   <section class="board" id="status"></section>
@@ -274,15 +282,45 @@ function clean(t) { return t.toUpperCase().normalize("NFD").replace(/[\u0300-\u0
 const modeEl = document.getElementById("mode"), mineEl = document.getElementById("mine"), msgEl = document.getElementById("msg");
 const swEl = document.getElementById("swatches");
 for (const c of SWATCHES) { const b = document.createElement("button"); b.style.background = c; b.dataset.c = c; b.setAttribute("aria-label", "Colour " + c); swEl.append(b); }
+// Word colours: my.colours[i] is the colour of word i (null = the message colour). Tap words to pick them,
+// then a colour paints just those; with nothing picked, a colour paints the whole message.
+const wordsEl = document.getElementById("words"), whintEl = document.getElementById("whint");
+let picked = new Set();
+const words = () => my.text.trim().split(/\s+/).filter(Boolean);
+function wordColour(i) { return (my.colours || [])[i] || my.colour; }
+function showWords() {
+  const w = words();
+  wordsEl.innerHTML = w.map((x, i) => `<button data-i="${i}" class="${picked.has(i) ? "pick" : ""}" style="color:${wordColour(i)}">${esc(x)}</button>`).join("");
+  whintEl.textContent = !w.length ? "" : picked.size ? "Now tap a colour for the picked word" + (picked.size > 1 ? "s." : ".")
+    : "Tap words to pick them, then a colour. Nothing picked colours the whole message.";
+}
+wordsEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const i = +b.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); showWords();
+});
 function showMy() {
   for (const b of modeEl.children) b.classList.toggle("on", b.dataset.mode === my.mode);
   mineEl.classList.toggle("on", my.mode === "mine");
   for (const b of swEl.querySelectorAll("button")) b.classList.toggle("on", b.dataset.c === my.colour);
-  msgEl.value = my.text;
+  if (document.activeElement !== msgEl) msgEl.value = my.text;
+  showWords();
 }
 modeEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; my.mode = b.dataset.mode; saveMy(); showMy(); });
-swEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; my.colour = b.dataset.c; saveMy(); showMy(); });
-msgEl.addEventListener("input", () => { my.text = msgEl.value; saveMy(); });
+swEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (picked.size) {
+    my.colours = (my.colours || []).slice();
+    for (const i of picked) my.colours[i] = b.dataset.c === my.colour ? null : b.dataset.c;
+    picked.clear();
+  } else { my.colour = b.dataset.c; my.colours = []; }
+  saveMy(); showMy();
+});
+msgEl.addEventListener("input", () => {
+  my.text = msgEl.value;
+  my.colours = (my.colours || []).slice(0, words().length);
+  picked = new Set([...picked].filter(i => i < words().length));
+  saveMy(); showWords();
+});
 msgEl.addEventListener("keydown", e => { if (e.key === "Enter") msgEl.blur(); });
 showMy();
 
@@ -303,7 +341,10 @@ function addText(text, colour) {
 }
 function buildTicker(t) {
   cols = [];
-  if (my.mode === "mine" && my.text.trim()) { addText(clean(my.text), my.colour); return; }
+  if (my.mode === "mine" && my.text.trim()) {
+    words().forEach((w, i) => { if (i) addText(" ", my.colour); addText(clean(w), wordColour(i)); });
+    return;
+  }
   const cur = ACTS.find(s => s.s <= t && t < s.e);
   const nxt = ACTS.find(s => s.s > t && (!cur || s.s >= cur.e));
   if (cur) { addText("NOW ", C.now); addText(upName(cur.act), C.name); if (!nxt) addText("  LAST SET", C.next); }
