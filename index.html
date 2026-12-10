@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MMF 2026 · Now & Next</title>
+<meta name="theme-color" content="#1a1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MMF Now">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #1a1013; --card: #2a1a1f; --line: #3d2830;
+    --text: #fbeee6; --muted: #b9a19f; --accent: #ff8a5c; --accent2: #ffd27a; --now: #7ee0a1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%; }
+  main { max-width: 560px; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px); }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: .02em; color: var(--accent2); }
+  #clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .label.now { color: var(--now); }
+  .label.next { color: var(--accent); }
+  .act { font-size: 28px; font-weight: 800; line-height: 1.12; margin: 6px 0 4px; }
+  .detail { color: var(--muted); font-size: 15px; margin-top: -2px; margin-bottom: 4px; }
+  .meta { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .big { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--now); border-radius: 3px; }
+  .note { color: var(--accent2); font-size: 15px; margin-top: 8px; }
+  .flag { font-size: 13px; color: var(--accent2); margin-top: 8px; }
+  .quiet .act { font-size: 22px; }
+  nav { display: flex; gap: 8px; margin: 22px 0 10px; }
+  nav button { flex: 1; font: inherit; font-weight: 700; padding: 9px 0; border-radius: 10px;
+    border: 1px solid var(--line); background: transparent; color: var(--muted); }
+  nav button.on { background: var(--accent); color: #1a1013; border-color: var(--accent); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  li .t { flex: 0 0 112px; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+  li .n { flex: 1; font-weight: 600; }
+  li .n small { display: block; font-weight: 400; color: var(--muted); }
+  li .f { color: var(--accent2); font-size: 13px; }
+  li.info .n { font-weight: 400; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
+  li.past { opacity: .38; }
+  li.current { background: rgba(126,224,161,.10); border-radius: 8px; }
+  li.current .n::after { content: " · on now"; color: var(--now); font-weight: 400; font-size: 13px; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  footer a { color: var(--muted); }
+  #testbar { display: none; background: #5a2b10; color: var(--accent2); padding: 6px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="testbar"></div>
+  <header><h1>MMF 2026 · Now &amp; Next</h1><div id="clock"></div></header>
+  <section id="status"></section>
+  <nav id="tabs"></nav>
+  <ol id="list"></ol>
+  <footer>
+    Times from the official playing-times PDF (7 Dec version), Melbourne time. Times can change on the day.<br>
+    ◯ flashing/flickering lights &nbsp; △ strobe-like effects, discretion advised.<br>
+    <span id="offline"></span>
+  </footer>
+</main>
+<script>
+const DATA = {"festival": "Meredith Music Festival 2026", "source": "https://content.mmf.com.au/wp-content/uploads/sites/28/2026/12/MMF2026-Playing-Times_7-Dec.pdf (version of 7 Dec 2026)", "timezone": "Australia/Melbourne (AEDT, UTC+11:00)", "stage": "Meredith Supernatural Amphitheatre", "notes": ["Single stage. Times after midnight belong to the previous festival day but fall on the next calendar date.", "flag: circle = flashing/flickering lights at settings that reduce risk; triangle = rapid flashing/strobe-like effects, discretion advised.", "kind: set = performance; ceremony; info = point-in-time notice (Housekeeping).", "Per Nick: Zelda Moon (special guest MC, no time) and 'Gates close 4:30PM' are deliberately left out. MC lines omitted."], "days": [{"day": "Friday", "date": "2026-12-11", "interstitial": "Claire Dickson, Afrodisiac"}, {"day": "Saturday", "date": "2026-12-12", "interstitial": "Charlie Miller, Bridget Small, DJ Sure"}, {"day": "Sunday", "date": "2026-12-13", "interstitial": "Greg Sher"}], "sets": [{"day": "Friday", "act": "Smoking Ceremony", "start": "2026-12-11T15:10+11:00", "end": "2026-12-11T15:45+11:00", "kind": "ceremony", "pdf": "3:10 — 3:45PM"}, {"day": "Friday", "act": "Welcome to Country", "start": "2026-12-11T15:45+11:00", "end": "2026-12-11T15:55+11:00", "kind": "ceremony", "pdf": "3:45 — 3:55"}, {"day": "Friday", "act": "Media Puzzle", "start": "2026-12-11T16:00+11:00", "end": "2026-12-11T16:40+11:00", "kind": "set", "pdf": "4:00 — 4:40"}, {"day": "Friday", "act": "Miles Nautu", "start": "2026-12-11T17:00+11:00", "end": "2026-12-11T17:40+11:00", "kind": "set", "pdf": "5:00 — 5:40"}, {"day": "Friday", "act": "Ella Thompson", "start": "2026-12-11T18:00+11:00", "end": "2026-12-11T18:40+11:00", "kind": "set", "pdf": "6:00 — 6:40"}, {"day": "Friday", "act": "Housekeeping", "start": "2026-12-11T18:40+11:00", "end": null, "kind": "info", "pdf": "6:40"}, {"day": "Friday", "act": "Spike Fuck", "start": "2026-12-11T19:05+11:00", "end": "2026-12-11T19:45+11:00", "kind": "set", "pdf": "7:05 — 7:45"}, {"day": "Friday", "act": "Suzanne Ciani", "start": "2026-12-11T20:05+11:00", "end": "2026-12-11T20:50+11:00", "kind": "set", "pdf": "8:05 — 8:50"}, {"day": "Friday", "act": "Dijon", "start": "2026-12-11T21:25+11:00", "end": "2026-12-11T22:25+11:00", "kind": "set", "flag": "circle", "pdf": "9:25 — 10:25"}, {"day": "Friday", "act": "The Dandy Warhols", "start": "2026-12-11T23:00+11:00", "end": "2026-12-11T23:50+11:00", "kind": "set", "flag": "triangle", "pdf": "11:00 — 11:50"}, {"day": "Friday", "act": "Fat Dog", "start": "2026-12-12T00:20+11:00", "end": "2026-12-12T01:05+11:00", "kind": "set", "flag": "circle", "pdf": "12:20 — 1:05AM"}, {"day": "Friday", "act": "Sophia Stel", "start": "2026-12-12T01:20+11:00", "end": "2026-12-12T02:00+11:00", "kind": "set", "flag": "circle", "pdf": "1:20 — 2:00"}, {"day": "Friday", "act": "DJ Love", "start": "2026-12-12T02:10+11:00", "end": "2026-12-12T02:55+11:00", "kind": "set", "flag": "circle", "pdf": "2:10 — 2:55"}, {"day": "Friday", "act": "Emelyne", "start": "2026-12-12T03:00+11:00", "end": "2026-12-12T04:00+11:00", "kind": "set", "pdf": "3:00 — 4:00"}, {"day": "Friday", "act": "Silence Wedge", "start": "2026-12-12T04:00+11:00", "end": "2026-12-12T10:00+11:00", "kind": "set", "pdf": "4:00 — 10:00"}, {"day": "Saturday", "act": "City of Ballarat Municipal Brass Band", "start": "2026-12-12T10:00+11:00", "end": "2026-12-12T10:40+11:00", "kind": "set", "pdf": "10:00 — 10:40AM"}, {"day": "Saturday", "act": "Blue Communications", "start": "2026-12-12T11:00+11:00", "end": "2026-12-12T11:40+11:00", "kind": "set", "pdf": "11:00 — 11:40"}, {"day": "Saturday", "act": "Tara Clerkin Trio", "start": "2026-12-12T12:00+11:00", "end": "2026-12-12T12:40+11:00", "kind": "set", "pdf": "12:00 — 12:40PM"}, {"day": "Saturday", "act": "Docker River Band", "start": "2026-12-12T13:00+11:00", "end": "2026-12-12T13:40+11:00", "kind": "set", "pdf": "1:00 — 1:40"}, {"day": "Saturday", "act": "Twisted Teens", "start": "2026-12-12T14:00+11:00", "end": "2026-12-12T14:40+11:00", "kind": "set", "pdf": "2:00 — 2:40"}, {"day": "Saturday", "act": "Killing Heidi", "start": "2026-12-12T15:00+11:00", "end": "2026-12-12T15:40+11:00", "kind": "set", "pdf": "3:00 — 3:40"}, {"day": "Saturday", "act": "Housekeeping", "start": "2026-12-12T15:40+11:00", "end": null, "kind": "info", "pdf": "3:40"}, {"day": "Saturday", "act": "D Train & Mondo Freaks", "start": "2026-12-12T16:10+11:00", "end": "2026-12-12T17:00+11:00", "kind": "set", "pdf": "4:10 — 5:00"}, {"day": "Saturday", "act": "Jorg Kuning", "start": "2026-12-12T17:20+11:00", "end": "2026-12-12T18:20+11:00", "kind": "set", "pdf": "5:20 — 6:20"}, {"day": "Saturday", "act": "Show Me The Body", "start": "2026-12-12T18:40+11:00", "end": "2026-12-12T19:20+11:00", "kind": "set", "pdf": "6:40 — 7:20"}, {"day": "Saturday", "act": "Housekeeping", "start": "2026-12-12T19:20+11:00", "end": null, "kind": "info", "pdf": "7:20"}, {"day": "Saturday", "act": "Hiatus Kaiyote", "start": "2026-12-12T19:50+11:00", "end": "2026-12-12T20:40+11:00", "kind": "set", "pdf": "7:50 — 8:40"}, {"day": "Saturday", "act": "Eddy Current Suppression Ring", "start": "2026-12-12T21:05+11:00", "end": "2026-12-12T22:05+11:00", "kind": "set", "pdf": "9:05 — 10:05"}, {"day": "Saturday", "act": "Underscores", "start": "2026-12-12T22:30+11:00", "end": "2026-12-12T23:30+11:00", "kind": "set", "flag": "triangle", "pdf": "10:30 — 11:30"}, {"day": "Saturday", "act": "Fcukers", "start": "2026-12-13T00:00+11:00", "end": "2026-12-13T01:00+11:00", "kind": "set", "flag": "triangle", "pdf": "12:00 — 1:00AM"}, {"day": "Saturday", "act": "Meredith Sky Show", "start": "2026-12-13T01:18+11:00", "end": "2026-12-13T01:30+11:00", "kind": "set", "flag": "circle", "pdf": "1:18 — 1:30"}, {"day": "Saturday", "act": "DJ Seinfeld", "start": "2026-12-13T01:30+11:00", "end": "2026-12-13T03:00+11:00", "kind": "set", "flag": "circle", "pdf": "1:30 — 3:00"}, {"day": "Saturday", "act": "Yikes", "start": "2026-12-13T03:00+11:00", "end": "2026-12-13T05:00+11:00", "kind": "set", "flag": "circle", "pdf": "3:00 — 5:00"}, {"day": "Saturday", "act": "Marcellus Pittman", "start": "2026-12-13T05:00+11:00", "end": "2026-12-13T07:00+11:00", "kind": "set", "pdf": "5:00 — 7:00"}, {"day": "Sunday", "act": "Silence Wedge", "start": "2026-12-13T07:00+11:00", "end": "2026-12-13T09:00+11:00", "kind": "set", "pdf": "7:00 — 9:00AM"}, {"day": "Sunday", "act": "Master Song Tai Chi", "start": "2026-12-13T09:00+11:00", "end": "2026-12-13T09:40+11:00", "kind": "set", "pdf": "9:00 — 9:40"}, {"day": "Sunday", "act": "Nū", "start": "2026-12-13T10:00+11:00", "end": "2026-12-13T10:40+11:00", "kind": "set", "pdf": "10:00 — 10:40"}, {"day": "Sunday", "act": "Hana Stretton", "start": "2026-12-13T11:00+11:00", "end": "2026-12-13T11:40+11:00", "kind": "set", "pdf": "11:00 — 11:40"}, {"day": "Sunday", "act": "The Bures Band", "start": "2026-12-13T12:00+11:00", "end": "2026-12-13T12:40+11:00", "kind": "set", "pdf": "12:00 — 12:40"}, {"day": "Sunday", "act": "Birdsnake", "start": "2026-12-13T13:00+11:00", "end": "2026-12-13T13:40+11:00", "kind": "set", "pdf": "1:00 — 1:40PM"}, {"day": "Sunday", "act": "The Meredith Gift", "detail": "with Gabriella Bartonova and The Huxleys", "start": "2026-12-13T14:00+11:00", "end": "2026-12-13T14:30+11:00", "kind": "set", "pdf": "2:00 — 2:30"}, {"day": "Sunday", "act": "Salmon Sisters", "start": "2026-12-13T14:30+11:00", "end": "2026-12-13T15:00+11:00", "kind": "set", "pdf": "2:30 — 3:00"}]};
+const TZ = "Australia/Melbourne";
+const SETS = DATA.sets.map(s => ({ ...s, s: Date.parse(s.start), e: s.end ? Date.parse(s.end) : null }));
+const ACTS = SETS.filter(s => s.kind !== "info");
+const FLAG = { circle: "◯ Flashing lights", triangle: "△ Strobe effects" };
+const FLAGSYM = { circle: "◯", triangle: "△" };
+
+// Optional test override: ?t=2026-12-11T21:30 (Melbourne time) to preview any moment.
+const params = new URLSearchParams(location.search);
+let offset = 0;
+if (params.get("t")) {
+  const t = Date.parse(params.get("t") + (/[+Z]/.test(params.get("t").slice(10)) ? "" : "+11:00"));
+  if (!isNaN(t)) { offset = t - Date.now();
+    const tb = document.getElementById("testbar"); tb.style.display = "block";
+    tb.textContent = "Test mode: pretending it's " + params.get("t") + ". Remove ?t= from the address to go live."; }
+}
+const now = () => Date.now() + offset;
+
+const fmtTime = ms => new Intl.DateTimeFormat("en-AU", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })
+  .format(ms).replace(/\s?([ap])\.?m\.?/i, (m, p) => p.toLowerCase() + "m");
+const fmtClock = ms => new Intl.DateTimeFormat("en-AU", { timeZone: TZ, weekday: "short", hour: "numeric", minute: "2-digit", hour12: true })
+  .format(ms).replace(/\s?([ap])\.?m\.?/i, (m, p) => p.toLowerCase() + "m");
+// Compact range: "9:25 – 10:25pm"; keeps both am/pm when they differ ("11:00am – 12:40pm").
+const range = s => {
+  if (!s.e) return fmtTime(s.s);
+  const a = fmtTime(s.s), b = fmtTime(s.e);
+  return (a.slice(-2) === b.slice(-2) ? a.slice(0, -2) : a) + "–" + b;
+};
+
+function dur(ms) {
+  const m = Math.max(1, Math.ceil(ms / 60000));
+  if (m < 60) return m + " min";
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h < 48) return h + " h" + (r ? " " + r + " min" : "");
+  const d = Math.floor(h / 24), hh = h % 24;
+  return d + (d === 1 ? " day" : " days") + (hh ? " " + hh + " h" : "");
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function card(kind, s, lines) {
+  return `<div class="card"><div class="label ${kind}">${kind === "now" ? "On now" : kind === "next" ? "Up next" : esc(kind)}</div>
+    <div class="act">${esc(s.act)}</div>${s.detail ? `<div class="detail">${esc(s.detail)}</div>` : ""}${lines}
+    ${s.flag ? `<div class="flag">${FLAG[s.flag]}</div>` : ""}</div>`;
+}
+
+function renderStatus(t) {
+  const cur = ACTS.find(s => s.s <= t && t < s.e);
+  const nxt = ACTS.find(s => s.s > t && (!cur || s.s >= cur.e - 1));
+  let html = "";
+  if (cur) {
+    const p = Math.min(100, Math.max(0, (t - cur.s) / (cur.e - cur.s) * 100));
+    html += card("now", cur, `<div class="meta">${range(cur)} · ends in ${dur(cur.e - t)}</div><div class="bar"><i style="width:${p}%"></i></div>${nxt ? "" : `<div class="note">Last set of the festival</div>`}`);
+  } else if (t >= ACTS[0].s && nxt) {
+    // Between sets: mention any Housekeeping notice that falls in this gap.
+    const prev = [...ACTS].reverse().find(s => s.e <= t);
+    const hk = SETS.find(s => s.kind === "info" && prev && s.s >= prev.e && s.s < nxt.s);
+    html += `<div class="card quiet"><div class="label">Between sets</div>
+      <div class="meta">${prev ? "Last: " + esc(prev.act) + " finished " + fmtTime(prev.e) : ""}</div>
+      ${hk ? `<div class="note">${esc(hk.act)} · ${fmtTime(hk.s)}${hk.s > t ? " (in " + dur(hk.s - t) + ")" : ""}</div>` : ""}</div>`;
+  }
+  if (nxt) {
+    const first = t < ACTS[0].s;
+    const when = nxt.s - t > 12 * 3600000 ? nxt.day + " " : "";
+    const c = card("next", nxt, `<div class="meta">${when}${range(nxt)}</div><div class="big">in ${dur(nxt.s - t)}</div>`);
+    html += first ? c.replace(">Up next<", ">Festival starts with<") : c;
+  }
+  if (!cur && !nxt) {
+    const last = ACTS[ACTS.length - 1];
+    html += `<div class="card quiet"><div class="label">That's a wrap</div>
+      <div class="act">MMF 2026 is over</div><div class="meta">Last set: ${esc(last.act)}, finished ${fmtTime(last.e)} ${esc(last.day)}.</div></div>`;
+  }
+  document.getElementById("status").innerHTML = html;
+}
+
+// Which festival day to show in the list: the day of the set on now, else the next set, else the last day.
+function currentDay(t) {
+  const s = ACTS.find(s => s.s <= t && t < s.e) || ACTS.find(s => s.s > t) || ACTS[ACTS.length - 1];
+  return s.day;
+}
+let shownDay = null, userPicked = false;
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = DATA.days.map(d =>
+    `<button data-day="${d.day}" class="${d.day === shownDay ? "on" : ""}">${d.day.slice(0, 3)} ${Number(d.date.slice(8))}</button>`).join("");
+}
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  shownDay = b.dataset.day; userPicked = true; render();
+});
+function renderList(t) {
+  document.getElementById("list").innerHTML = SETS.filter(s => s.day === shownDay).map(s => {
+    const cls = [s.kind === "info" ? "info" : "",
+      (s.e ? s.e <= t : s.s <= t) ? "past" : "", (s.e && s.s <= t && t < s.e) ? "current" : ""].join(" ");
+    return `<li class="${cls}"><span class="t">${range(s)}</span><span class="n">${esc(s.act)}${s.detail ? `<small>${esc(s.detail)}</small>` : ""}</span>${s.flag ? `<span class="f">${FLAGSYM[s.flag]}</span>` : ""}</li>`;
+  }).join("");
+}
+function render() {
+  const t = now();
+  if (!userPicked) shownDay = currentDay(t);
+  document.getElementById("clock").textContent = fmtClock(t);
+  renderStatus(t); renderTabs(); renderList(t);
+}
+render();
+setInterval(render, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { userPicked = false; render(); } });
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+    document.getElementById("offline").textContent = "✓ Saved for offline use.";
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
