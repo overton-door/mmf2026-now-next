@@ -122,7 +122,7 @@
   <p class="hint">Turn your phone sideways for the big scrolling sign.</p>
   <section class="board" id="status"></section>
   <section class="board">
-    <div class="bhead"><b>TIMETABLE</b><span>SUPERNATURAL AMPHITHEATRE</span></div>
+    <div class="bhead"><b>TIMETABLE</b></div>
     <nav id="tabs"></nav>
     <div class="cols"><span>TIME</span><span>ACT</span><span>STATUS</span></div>
     <ol id="list"></ol>
@@ -192,7 +192,7 @@ const rangeTxt = s => range(s).toUpperCase();
 function renderStatus(t) {
   const cur = ACTS.find(s => s.s <= t && t < s.e);
   const nxt = ACTS.find(s => s.s > t && (!cur || s.s >= cur.e - 1));
-  let html = `<div class="bhead"><b>NOW &amp; NEXT</b><span>MMF 2026 · MEREDITH</span></div>`;
+  let html = `<div class="bhead"><b>NOW &amp; NEXT</b></div>`;
   const flag = s => s.flag ? `<div class="warn">${FLAG[s.flag].toUpperCase()}</div>` : "";
   if (cur) {
     const p = Math.min(100, Math.max(0, (t - cur.s) / (cur.e - cur.s) * 100));
