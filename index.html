@@ -46,6 +46,7 @@
   @keyframes flip { 0% { transform: rotateX(90deg); filter: brightness(.4); } 60% { transform: rotateX(-12deg); } 100% { transform: none; } }
   .row { padding: 10px 0 12px; border-bottom: 1px dashed #26262a; }
   .row:last-child { border-bottom: 0; }
+  .row:first-child { padding-top: 2px; }
   .tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #000; padding: 3px 7px 2px;
     border-radius: 3px; margin-bottom: 8px; }
   .tag.now { background: var(--go); } .tag.next { background: var(--nx); } .tag.idle { background: var(--dim); }
@@ -93,7 +94,7 @@
   .seg { display: flex; gap: 6px; margin: 0 0 10px; }
   .seg button { flex: 1; font: 700 13px/1 "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 10px 0; border-radius: 4px;
     border: 1px solid #2c2c31; background: #141416; color: #6c6c72; }
-  .seg button.on { background: #FFB020; color: #000; border-color: #FFB020; }
+  .seg button.on { background: #2a2a30; color: #F2F2F2; border-color: #F2F2F2; }
   #mine { display: none; margin-bottom: 12px; }
   #mine.on { display: block; }
   #msg { width: 100%; font: inherit; font-size: 18px; font-weight: 700; text-transform: uppercase; padding: 10px 12px;
@@ -205,7 +206,7 @@ const rangeTxt = s => range(s).toUpperCase();
 function renderStatus(t) {
   const cur = ACTS.find(s => s.s <= t && t < s.e);
   const nxt = ACTS.find(s => s.s > t && (!cur || s.s >= cur.e - 1));
-  let html = `<div class="bhead"><b>NOW &amp; NEXT</b></div>`;
+  let html = "";
   const flag = s => s.flag ? `<div class="warn">${FLAG[s.flag].toUpperCase()}</div>` : "";
   if (cur) {
     const p = Math.min(100, Math.max(0, (t - cur.s) / (cur.e - cur.s) * 100));
