@@ -23,9 +23,10 @@
     -webkit-text-size-adjust: 100%; }
   main { max-width: 560px; margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px); }
-  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
-  h1 { font-size: 18px; margin: 0; letter-spacing: .02em; color: var(--accent2); }
-  #clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font: 800 15px/1 "SF Mono", ui-monospace, Menlo, monospace; margin: 0; letter-spacing: .16em; color: #FFB020; text-transform: uppercase; }
+  #clock { font: 700 14px/1 "SF Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; color: #F2F2F2; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap;
+    background: #141416; border: 1px solid #2c2c31; border-radius: 4px; padding: 6px 8px; }
   /* ---- Departure board (everything under the sign) ---- */
   .board { --amber: #FFB020; --tile: #1b1b1e; --tile2: #141416; --ink: #F2F2F2; --dim: #6c6c72; --go: #3EE07A; --nx: #FF9A1F;
     font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase;
@@ -90,9 +91,9 @@
   #ledwrap { background: #000; border-radius: 14px; padding: 10px 8px; margin-bottom: 12px; }
   #led { display: block; width: 100%; aspect-ratio: 52 / 16; }
   .seg { display: flex; gap: 6px; margin: 0 0 10px; }
-  .seg button { flex: 1; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 0; border-radius: 10px;
-    border: 1px solid var(--line); background: transparent; color: var(--muted); }
-  .seg button.on { background: var(--text); color: #1a1013; border-color: var(--text); }
+  .seg button { flex: 1; font: 700 13px/1 "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 10px 0; border-radius: 4px;
+    border: 1px solid #2c2c31; background: #141416; color: #6c6c72; }
+  .seg button.on { background: #FFB020; color: #000; border-color: #FFB020; }
   #mine { display: none; margin-bottom: 12px; }
   #mine.on { display: block; }
   #msg { width: 100%; font: inherit; font-size: 18px; font-weight: 700; text-transform: uppercase; padding: 10px 12px;
@@ -100,7 +101,7 @@
   #msg::placeholder { color: #a9a9b2; text-transform: none; font-weight: 600; }
   #msg:focus { outline: none; border-color: #FFB020; background: #303037; }
   .swatches { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
-  .swatches span { color: var(--muted); font-size: 13px; margin-right: 2px; }
+  .swatches span { color: #6c6c72; font: 11px "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; margin-right: 2px; }
   .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
   #words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   #words:empty { display: none; }
@@ -109,7 +110,7 @@
   #words button.pick { border-color: #FFB020; background: #2a2414; }
   .whint { color: var(--muted); font-size: 12px; margin-top: 8px; }
   .swatches button.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
-  .hint { color: var(--muted); font-size: 12px; text-align: center; margin: -4px 0 12px; }
+  .hint { color: #6c6c72; font: 11px/1.4 "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; text-align: center; margin: -2px 0 12px; }
   @media (orientation: landscape) and (max-height: 600px) {
     html, body { background: #000; height: 100%; overflow: hidden; }
     main > :not(#ledwrap) { display: none !important; }
@@ -123,7 +124,7 @@
 <body>
 <main>
   <div id="testbar"></div>
-  <header><h1>MMF 2026 · Now &amp; Next</h1><div id="clock"></div></header>
+  <header><h1>MMF 2026</h1><div id="clock"></div></header>
   <div id="ledwrap"><canvas id="led" aria-label="Who's on now and next, scrolling like the festival clock"></canvas></div>
   <div class="seg" id="mode"><button data-mode="lineup" class="on">Line-up</button><button data-mode="mine">My message</button></div>
   <div id="mine">
